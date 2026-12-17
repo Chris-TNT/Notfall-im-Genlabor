@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10283f">
+  <title>DNA-Escape-Room: Notfall im Genlabor</title>
+  <style>
+    :root {
+      --navy: #10283f;
+      --navy-2: #183b59;
+      --blue: #2275a8;
+      --cyan: #42d3c0;
+      --paper: #f2f6f8;
+      --white: #fff;
+      --ink: #183044;
+      --muted: #5b6f7d;
+      --line: #d5e0e6;
+      --green: #18784e;
+      --red: #a93838;
+      --amber: #855b12;
+      --shadow: 0 16px 40px rgba(16, 40, 63, .16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 90% 0%, rgba(66,211,192,.18), transparent 35rem),
+        var(--paper);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button, input { font: inherit; }
+    button { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible {
+      outline: 4px solid #f3bd48;
+      outline-offset: 3px;
+    }
+
+    .shell {
+      width: min(980px, 100%);
+      margin: auto;
+      padding: 1rem;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .8rem;
+      color: var(--navy);
+      padding: .4rem .1rem 1rem;
+      font-weight: 850;
+      letter-spacing: .04em;
+    }
+
+    .brand { display: flex; align-items: center; gap: .55rem; }
+    .status-pill {
+      padding: .45rem .75rem;
+      border-radius: 999px;
+      color: #07584f;
+      background: #d9f5ef;
+      font-size: .85rem;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .panel {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--white);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      color: white;
+      padding: clamp(1.5rem, 6vw, 4rem);
+      background:
+        radial-gradient(circle at 80% 25%, rgba(66,211,192,.25), transparent 15rem),
+        linear-gradient(140deg, var(--navy), var(--navy-2));
+    }
+
+    .hero .eyebrow {
+      color: var(--cyan);
+      font-weight: 850;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      font-size: .82rem;
+    }
+
+    h1 {
+      max-width: 700px;
+      margin: .6rem 0 1rem;
+      font-size: clamp(2.1rem, 7vw, 4rem);
+      line-height: 1.03;
+    }
+
+    h2 {
+      margin: .2rem 0 .7rem;
+      color: var(--navy);
+      font-size: clamp(1.45rem, 4vw, 2rem);
+      line-height: 1.18;
+    }
+
+    h3 { margin: .3rem 0 .6rem; color: var(--navy); }
+    p { line-height: 1.6; }
+
+    .hero-copy {
+      max-width: 680px;
+      color: #e1eef4;
+      font-size: 1.08rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: .65rem;
+      margin: 1.5rem 0;
+    }
+
+    .hero-item {
+      padding: .75rem .85rem;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 13px;
+      background: rgba(255,255,255,.07);
+      line-height: 1.4;
+    }
+
+    .primary, .secondary, .choice, .toggle {
+      min-height: 50px;
+      border: 0;
+      border-radius: 13px;
+      padding: .8rem 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: var(--navy);
+      background: var(--cyan);
+      box-shadow: 0 4px 0 #17998b;
+    }
+
+    .primary:hover { background: #63e1d0; }
+    .primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #17998b; }
+
+    .secondary {
+      color: var(--navy);
+      background: #e4edf2;
+    }
+
+    .game { padding: clamp(1rem, 4vw, 2rem); }
+
+    .progress-area { margin-bottom: 1.2rem; }
+    .progress-line {
+      display: flex;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: .45rem;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 750;
+    }
+
+    .track {
+      height: 9px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e2ebef;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width .25s ease;
+    }
+
+    .station-map {
+      display: flex;
+      gap: .45rem;
+      margin: 1rem 0 1.5rem;
+    }
+
+    .station-dot {
+      flex: 1;
+      min-width: 0;
+      height: 8px;
+      border-radius: 99px;
+      background: #dce6eb;
+    }
+
+    .station-dot.current { background: var(--blue); }
+    .station-dot.done { background: var(--green); }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: .5rem;
+      padding: .35rem .65rem;
+      border-radius: 999px;
+      background: #e5f1f6;
+      color: #145273;
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .story {
+      margin: .9rem 0 1.2rem;
+      padding: 1rem;
+      border-left: 5px solid var(--blue);
+      border-radius: 0 12px 12px 0;
+      background: #f1f7fa;
+      line-height: 1.6;
+    }
+
+    .task {
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfdfe;
+    }
+
+    .task-prompt {
+      margin: .1rem 0 1rem;
+      color: var(--navy);
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.5;
+    }
+
+    .sequence {
+      display: block;
+      margin: .65rem 0;
+      padding: .8rem;
+      border: 1px dashed #9db4c2;
+      border-radius: 10px;
+      background: white;
+      color: var(--navy);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(1rem, 4vw, 1.3rem);
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: .06em;
+      overflow-wrap: anywhere;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: .6rem;
+      margin-top: 1rem;
+    }
+
+    .answer-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: 52px;
+      padding: .75rem .9rem;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      font-size: 1rem;
+    }
+
+    .answer-row .primary { flex-shrink: 0; }
+
+    .choices { display: grid; gap: .65rem; }
+
+    .choice {
+      width: 100%;
+      color: var(--ink);
+      border: 2px solid var(--line);
+      background: white;
+      text-align: left;
+      line-height: 1.45;
+    }
+
+    .choice:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: #f2f8fb;
+    }
+
+    .choice:disabled { cursor: default; }
+    .choice.correct { border-color: var(--green); background: #e9f6ee; color: #125b3b; }
+    .choice.wrong { border-color: var(--red); background: #fff0f0; color: #812626; }
+
+    .feedback {
+      margin-top: 1rem;
+      padding: .9rem 1rem;
+      border-radius: 12px;
+      line-height: 1.55;
+    }
+
+    .feedback.good { color: #125b3b; background: #e9f6ee; border: 1px solid #b9dec8; }
+    .feedback.bad { color: #744a12; background: #fff5e6; border: 1px solid #f0d9ad; }
+    .feedback.info { color: #244f69; background: #edf6fa; border: 1px solid #c9e0eb; }
+
+    .hint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .7rem;
+      margin-top: 1rem;
+    }
+
+    .hint-button {
+      border: 0;
+      padding: .6rem .2rem;
+      color: var(--blue);
+      background: transparent;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .next-row { display: flex; justify-content: flex-end; margin-top: 1rem; }
+
+    .sim {
+      padding: 1rem;
+      border: 1px solid #c8d8df;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #edf7f8, #f9fcfd);
+    }
+
+    .gene-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 52px;
+      margin: .8rem 0 1rem;
+      padding: .5rem;
+      border-radius: 12px;
+      background: white;
+      font-weight: 850;
+    }
+
+    .gene-segment {
+      padding: .45rem .55rem;
+      border-radius: 7px;
+      color: white;
+      background: var(--blue);
+      font-size: .85rem;
+    }
+
+    .gene-segment.promoter { background: #9a6a16; }
+    .gene-segment.coding { background: #267653; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .7rem;
+    }
+
+    .control-card {
+      padding: .75rem;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .control-card p { margin: .35rem 0 .65rem; font-size: .9rem; color: var(--muted); }
+    .toggle { width: 100%; min-height: 46px; color: var(--navy); background: #e7edf1; }
+    .toggle.on { color: white; background: var(--green); }
+    .toggle.methylated { color: white; background: #9a5c27; }
+
+    .sim-result {
+      margin-top: .8rem;
+      padding: .8rem;
+      border-radius: 11px;
+      background: white;
+      text-align: center;
+      font-weight: 800;
+    }
+
+    .hidden { display: none !important; }
+
+    .ending {
+      padding: clamp(1.5rem, 6vw, 3rem);
+      text-align: center;
+    }
+
+    .ending-icon { font-size: 4rem; }
+    .ending-copy { max-width: 650px; margin: 0 auto 1.3rem; color: var(--muted); }
+    .recap {
+      max-width: 700px;
+      margin: 1rem auto 1.5rem;
+      padding: 1rem 1.2rem;
+      border-radius: 15px;
+      background: #f2f7f9;
+      text-align: left;
+      line-height: 1.65;
+    }
+
+    .recap li { margin: .45rem 0; }
+
+    @media (max-width: 600px) {
+      .shell { padding: .65rem; }
+      .header { padding-bottom: .7rem; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .answer-row { flex-direction: column; }
+      .answer-row .primary { width: 100%; }
+      .controls { grid-template-columns: 1fr; }
+      .hint-row { align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="header">
+      <div class="brand"><span aria-hidden="true">🧬</span> GENLABOR · NOTFALLPROTOKOLL</div>
+      <div class="status-pill" id="header-status">System bereit</div>
+    </header>
+
+    <section class="panel hero" id="start-screen">
+      <div class="eyebrow">Escape-Room · Biologie Kursstufe</div>
+      <h1>Notfall im Genlabor</h1>
+      <p class="hero-copy">
+        Ein Fehler im Sicherheitssystem hat die Labortüren verriegelt.
+        Löse die Rätsel zu DNA, Replikation, Proteinbiosynthese, Mutationen
+        und Genregulation, um das Labor wieder zu öffnen.
+      </p>
+      <div class="hero-grid">
+        <div class="hero-item">🧬 Finde den passenden DNA-Gegenstrang.</div>
+        <div class="hero-item">🔁 Entschlüssle die DNA-Replikation.</div>
+        <div class="hero-item">🧪 Übersetze eine DNA-Vorlage in mRNA.</div>
+        <div class="hero-item">⚠️ Untersuche die Folgen einer Mutation.</div>
+        <div class="hero-item">🎛️ Steuere die Genaktivität in einer Zelle.</div>
+        <div class="hero-item">📱 Spiel allein oder gemeinsam an einem iPad.</div>
+      </div>
+      <button class="primary" id="start-button" type="button">Notfallprotokoll starten →</button>
+    </section>
+
+    <section class="panel game hidden" id="game-screen" aria-live="polite">
+      <div class="progress-area">
+        <div class="progress-line">
+          <span id="station-label">Station 1 von 5</span>
+          <span id="percent-label">0 %</span>
+        </div>
+        <div class="track" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress-track">
+          <div class="fill" id="progress-fill"></div>
+        </div>
+        <div class="station-map" id="station-map" aria-label="Stationen"></div>
+      </div>
+
+      <div class="tag" id="station-tag"></div>
+      <h2 id="station-title"></h2>
+      <div class="story" id="station-story"></div>
+      <div class="task" id="task"></div>
+      <div class="feedback hidden" id="feedback" role="status" aria-live="polite"></div>
+
+      <div class="hint-row">
+        <button class="hint-button" id="hint-button" type="button">Hinweis anzeigen</button>
+        <span id="hint-content" class="hidden"></span>
+      </div>
+      <div class="next-row">
+        <button class="primary hidden" id="next-button" type="button">Weiter zur nächsten Station →</button>
+      </div>
+    </section>
+
+    <section class="panel ending hidden" id="end-screen">
+      <div class="ending-icon" aria-hidden="true">🔓</div>
+      <div class="eyebrow" style="color:#087f8c;font-weight:850;letter-spacing:.1em">Notfallprotokoll abgeschlossen</div>
+      <h2>Das Genlabor ist wieder sicher!</h2>
+      <p class="ending-copy">
+        Du hast alle Stationen gelöst. Hier ist die Kurz-Zusammenfassung
+        der wichtigsten Zusammenhänge:
+      </p>
+      <ul class="recap">
+        <li>DNA besteht aus Nukleotiden. A paart mit T, G mit C; die DNA-Stränge verlaufen antiparallel.</li>
+        <li>Bei der semikonservativen Replikation enthält jede neue DNA einen alten und einen neu gebildeten Strang.</li>
+        <li>Bei der Transkription entsteht mRNA; bei der Translation wird ihre Basensequenz in eine Aminosäuresequenz übersetzt.</li>
+        <li>Eine einzelne eingefügte Base kann das Leseraster verschieben und dadurch mehrere Codons verändern.</li>
+        <li>Transkriptionsfaktoren und DNA-Methylierung beeinflussen, welche Gene abgelesen werden.</li>
+      </ul>
+      <p id="final-score" class="status-pill" style="display:inline-block"></p>
+      <div style="margin-top:1.4rem">
+        <button class="primary" id="restart-button" type="button">Noch einmal spielen</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const stations = [
+      {
+        tag: "Station 1 · DNA-Schleuse",
+        title: "Ergänze den DNA-Gegenstrang",
+        story: "Die erste Schleuse verlangt eine passende Basensequenz. Denke an die komplementäre Basenpaarung und daran, dass die beiden DNA-Stränge antiparallel verlaufen.",
+        hint: "A paart mit T, G paart mit C. Wenn der gegebene Strang von 5′ nach 3′ verläuft, schreibst du den Gegenstrang hier von 3′ nach 5′.",
+        type: "input",
+        prompt: "Gib die Basen des Gegenstrangs ein.",
+        sequence: "Gegeben: 5′–A T G C C A–3′<br>Gesucht: 3′– ? –5′",
+        placeholder: "z. B. TACGGT",
+        check: function(value) {
+          return value.toUpperCase().replace(/[^ATGC]/g, "") === "TACGGT";
+        },
+        success: "Schleuse geöffnet! Der Gegenstrang lautet 3′–T A C G G T–5′. Die Richtung ist wichtig: Die beiden Stränge verlaufen antiparallel.",
+        wrong: "Noch nicht richtig. Prüfe jede Base einzeln und achte auf die angegebene Richtung."
+      },
+      {
+        tag: "Station 2 · Replikationskammer",
+        title: "Finde die richtige Verdopplung",
+        story: "Die DNA muss vor der Zellteilung kopiert werden. Das Replikationssystem zeigt drei mögliche Modelle. Wähle das Modell, das zur semikonservativen Replikation passt.",
+        hint: "„Semikonservativ“ bedeutet: Jede Tochter-Doppelhelix bewahrt einen der ursprünglichen Einzelstränge.",
+        type: "choice",
+        prompt: "Wie ist jede der beiden neu entstandenen DNA-Doppelhelices aufgebaut?",
+        choices: [
+          "Jede enthält einen alten und einen neu gebildeten Strang.",
+          "Eine enthält zwei alte Stränge, die andere zwei neue Stränge.",
+          "Beide enthalten ausschließlich neu gebildete Stränge."
+        ],
+        correct: 0,
+        success: "Richtig! Jede Tochter-DNA enthält einen alten und einen neu synthetisierten Strang. So wird die Erbinformation vor der Zellteilung verdoppelt.",
+        wrong: "Das Modell passt noch nicht. Überlege, welche Bedeutung „semi“ in semikonservativ hat."
+      },
+      {
+        tag: "Station 3 · Proteinwerkstatt",
+        title: "Entschlüssle die mRNA",
+        story: "Die Schleuse akzeptiert nur ein korrektes Transkript. Die RNA-Polymerase liest den DNA-Matrizenstrang und baut dazu eine komplementäre mRNA. In der RNA steht U statt T.",
+        hint: "Bilde die komplementäre Sequenz zur Vorlage. A paart in RNA mit U, T mit A, C mit G und G mit C. Die mRNA wird hier von 5′ nach 3′ notiert.",
+        type: "input",
+        prompt: "Welche mRNA entsteht aus dieser DNA-Vorlage?",
+        sequence: "DNA-Matrizenstrang: 3′–T A C&nbsp; C T T&nbsp; A C T–5′<br>mRNA: 5′– ? –3′",
+        placeholder: "mRNA ohne Leerzeichen",
+        check: function(value) {
+          return value.toUpperCase().replace(/[^AUGC]/g, "") === "AUGGAAUGA";
+        },
+        success: "Transkript bestätigt: 5′–AUG GAA UGA–3′. Bei der Translation codiert AUG für Methionin, GAA für Glutaminsäure und UGA ist ein Stoppcodon.",
+        wrong: "Das Transkript stimmt noch nicht. Achte auf die Gegenläufigkeit der Vorlage und verwende U statt T in der mRNA."
+      },
+      {
+        tag: "Station 4 · Mutationsscanner",
+        title: "Erkenne den Leserasterfehler",
+        story: "Im Gen wurde eine einzelne Base eingefügt. Das Gerät vergleicht die Sequenzen und fragt nach einer möglichen Folge. Nicht jede Mutation hat dieselbe Wirkung, aber eine Insertion mitten in einem codierenden Abschnitt kann besonders weitreichend sein.",
+        hint: "Ribosomen lesen mRNA in Dreiergruppen. Eine einzelne eingefügte Base verändert, wo die folgenden Dreiergruppen beginnen.",
+        type: "input",
+        prompt: "Wie heißt die Veränderung, bei der sich dadurch die folgenden Codons verschieben?",
+        sequence: "Vorher: ATG | AAA | GCT | TAA<br>Nach Einfügung: ATG | CAA | AAG | CTT | …",
+        placeholder: "Begriff eingeben",
+        check: function(value) {
+  const cleaned = value.toLowerCase().replace(/[^a-zäöüß]/g, "");
+
+  const acceptedAnswers = [
+    "raster",
+    "rastermutation",
+    "rasterschub",
+    "rasterschubmutation",
+    "rasterschiebung",
+    "rasterverschiebung",
+    "leserastermutation",
+    "leserasterverschiebung",
+    "frameshift"
+  ];
+
+  return acceptedAnswers.includes(cleaned);
+},
+
+        success: "Genau: Das ist eine Rastermutation beziehungsweise Leserasterverschiebung. Sie kann viele nachfolgende Codons verändern. Die konkrete Auswirkung hängt von der Stelle und dem betroffenen Gen ab.",
+        wrong: "Noch nicht. Was passiert mit den Codons, wenn genau eine Base eingefügt wird, obwohl das Ribosom Dreiergruppen liest?"
+      },
+      {
+        tag: "Station 5 · Genregulationszentrale",
+        title: "Schalte das Zielgen an",
+        story: "Die letzte Tür wird von einer Modellzelle gesteuert. In diesem vereinfachten Modell wird das Gen abgelesen, wenn ein aktivierender Transkriptionsfaktor am Promotor wirkt und der Promotor nicht methyliert ist. Stelle die Schalter so ein, dass das Zielprotein hergestellt wird.",
+        hint: "Für dieses Modell müssen beide Bedingungen erfüllt sein: Der aktivierende Transkriptionsfaktor ist aktiv und der Promotor ist nicht methyliert. In echten Zellen hängt Genregulation vom Zusammenspiel vieler Faktoren ab.",
+        type: "simulation",
+        success: "Zielprotein nachgewiesen! Der aktivierende Transkriptionsfaktor unterstützt die Transkription; die fehlende Methylierung am Promotor ermöglicht sie in diesem vereinfachten Modell."
+      }
+    ];
+
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const task = document.getElementById("task");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const hintButton = document.getElementById("hint-button");
+    const hintContent = document.getElementById("hint-content");
+
+    let current = 0;
+    let solved = 0;
+    let tfActive = false;
+    let methylated = true;
+    let stationSolved = false;
+
+    function normalizeText(text) {
+      return text.trim();
+    }
+
+    function startGame() {
+      current = 0;
+      solved = 0;
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      document.getElementById("header-status").textContent = "Notfall aktiv";
+      renderStation();
+    }
+
+    function updateProgress() {
+      const percent = Math.round((solved / stations.length) * 100);
+      document.getElementById("station-label").textContent =
+        "Station " + (current + 1) + " von " + stations.length;
+      document.getElementById("percent-label").textContent = percent + " %";
+      document.getElementById("progress-fill").style.width = percent + "%";
+      document.getElementById("progress-track").setAttribute("aria-valuenow", String(solved));
+
+      const map = document.getElementById("station-map");
+      map.replaceChildren();
+      stations.forEach(function(_, index) {
+        const dot = document.createElement("span");
+        dot.className = "station-dot" +
+          (index < solved ? " done" : index === current ? " current" : "");
+        dot.setAttribute("aria-label", "Station " + (index + 1) +
+          (index < solved ? " gelöst" : index === current ? " aktuell" : " gesperrt"));
+        map.appendChild(dot);
+      });
+    }
+
+    function renderStation() {
+      stationSolved = false;
+      const station = stations[current];
+
+      updateProgress();
+      document.getElementById("station-tag").textContent = station.tag;
+      document.getElementById("station-title").textContent = station.title;
+      document.getElementById("station-story").textContent = station.story;
+      feedback.className = "feedback hidden";
+      feedback.textContent = "";
+      nextButton.classList.add("hidden");
+      hintButton.disabled = false;
+      hintContent.textContent = station.hint;
+      hintContent.classList.add("hidden");
+      hintButton.textContent = "Hinweis anzeigen";
+      task.replaceChildren();
+
+      const prompt = document.createElement("p");
+      prompt.className = "task-prompt";
+      prompt.textContent = station.prompt || "Stelle die Schalter passend ein.";
+      task.appendChild(prompt);
+
+      if (station.sequence) {
+        const sequence = document.createElement("div");
+        sequence.className = "sequence";
+        sequence.innerHTML = station.sequence;
+        task.appendChild(sequence);
+      }
+
+      if (station.type === "input") renderInput(station);
+      if (station.type === "choice") renderChoices(station);
+      if (station.type === "simulation") renderSimulation(station);
+    }
+
+    function renderInput(station) {
+      const row = document.createElement("form");
+      row.className = "answer-row";
+      row.autocomplete = "off";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = "answer-input";
+      input.placeholder = station.placeholder;
+      input.setAttribute("aria-label", station.prompt);
+      input.autocapitalize = "characters";
+      input.spellcheck = false;
+
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.className = "primary";
+      submit.textContent = "Code prüfen";
+
+      row.append(input, submit);
+      row.addEventListener("submit", function(event) {
+        event.preventDefault();
+        if (station.check(normalizeText(input.value))) {
+          solveStation(station.success);
+        } else {
+          showFeedback(station.wrong, false);
+          input.focus();
+        }
+      });
+
+      task.appendChild(row);
+      input.focus({ preventScroll: true });
+    }
+
+    function renderChoices(station) {
+      const list = document.createElement("div");
+      list.className = "choices";
+
+      station.choices.forEach(function(choice, index) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "choice";
+        button.textContent = choice;
+        button.addEventListener("click", function() {
+          const buttons = Array.from(list.querySelectorAll("button"));
+          buttons.forEach(function(item) { item.disabled = true; });
+
+          if (index === station.correct) {
+            button.classList.add("correct");
+            solveStation(station.success);
+          } else {
+            button.classList.add("wrong");
+            showFeedback(station.wrong, false);
+            window.setTimeout(function() {
+              if (!stationSolved) {
+                buttons.forEach(function(item) {
+                  item.disabled = false;
+                  item.classList.remove("wrong");
+                });
+              }
+            }, 900);
+          }
+        });
+        list.appendChild(button);
+      });
+
+      task.appendChild(list);
+    }
+
+    function renderSimulation(station) {
+      tfActive = false;
+      methylated = true;
+
+      const sim = document.createElement("div");
+      sim.className = "sim";
+      sim.innerHTML =
+        '<div class="gene-bar" aria-label="Vereinfachtes Genmodell">' +
+          '<span class="gene-segment promoter">PROMOTOR</span>' +
+          '<span aria-hidden="true">→</span>' +
+          '<span class="gene-segment coding">CODIERENDER ABSCHNITT</span>' +
+        '</div>' +
+        '<div class="controls">' +
+          '<div class="control-card">' +
+            '<strong>Transkriptionsfaktor</strong>' +
+            '<p>Aktivierender Faktor am Promotor</p>' +
+            '<button type="button" class="toggle" id="tf-toggle" aria-pressed="false">Inaktiv</button>' +
+          '</div>' +
+          '<div class="control-card">' +
+            '<strong>DNA-Methylierung</strong>' +
+            '<p>Methylierung am Promotor</p>' +
+            '<button type="button" class="toggle methylated" id="meth-toggle" aria-pressed="true">Methyliert</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sim-result" id="sim-result" role="status" aria-live="polite">Genaktivität: aus · Zielprotein: nicht nachgewiesen</div>' +
+        '<button type="button" class="primary" id="check-gene" style="width:100%;margin-top:.8rem">Zielprotein prüfen</button>';
+
+      task.appendChild(sim);
+
+      document.getElementById("tf-toggle").addEventListener("click", function() {
+        tfActive = !tfActive;
+        this.textContent = tfActive ? "Aktiv" : "Inaktiv";
+        this.classList.toggle("on", tfActive);
+        this.setAttribute("aria-pressed", String(tfActive));
+        updateSimulation();
+      });
+
+      document.getElementById("meth-toggle").addEventListener("click", function() {
+        methylated = !methylated;
+        this.textContent = methylated ? "Methyliert" : "Nicht methyliert";
+        this.classList.toggle("methylated", methylated);
+        this.classList.toggle("on", !methylated);
+        this.setAttribute("aria-pressed", String(methylated));
+        updateSimulation();
+      });
+
+      document.getElementById("check-gene").addEventListener("click", function() {
+        if (tfActive && !methylated) {
+          solveStation(station.success);
+        } else {
+          showFeedback("Noch kein Zielprotein. Prüfe beide Bedingungen im Modell: Ist der aktivierende Transkriptionsfaktor aktiv? Ist der Promotor nicht methyliert?", false);
+        }
+      });
+
+      updateSimulation();
+    }
+
+    function updateSimulation() {
+      const active = tfActive && !methylated;
+      const result = document.getElementById("sim-result");
+      if (!result) return;
+
+      result.textContent = active
+        ? "Genaktivität: an · Zielprotein: wird hergestellt"
+        : "Genaktivität: aus · Zielprotein: nicht nachgewiesen";
+      result.style.color = active ? "#125b3b" : "#5b4350";
+      result.style.background = active ? "#e9f6ee" : "white";
+    }
+
+    function showFeedback(message, good) {
+      feedback.textContent = message;
+      feedback.className = "feedback " + (good ? "good" : "bad");
+    }
+
+    function solveStation(message) {
+      if (stationSolved) return;
+      stationSolved = true;
+      solved++;
+      showFeedback(message, true);
+      nextButton.classList.remove("hidden");
+      hintButton.disabled = true;
+
+      const controls = task.querySelectorAll("input, button");
+      controls.forEach(function(control) {
+        if (control.id !== "next-button") control.disabled = true;
+      });
+
+      updateProgress();
+      nextButton.textContent = current === stations.length - 1
+        ? "Labor verlassen →"
+        : "Weiter zur nächsten Station →";
+      nextButton.focus();
+    }
+
+    function finishGame() {
+      gameScreen.classList.add("hidden");
+      endScreen.classList.remove("hidden");
+      document.getElementById("header-status").textContent = "Labor gesichert";
+      document.getElementById("final-score").textContent =
+        "Alle " + stations.length + " Stationen gelöst";
+      document.getElementById("restart-button").focus();
+    }
+
+    hintButton.addEventListener("click", function() {
+      hintContent.classList.toggle("hidden");
+      hintButton.textContent = hintContent.classList.contains("hidden")
+        ? "Hinweis anzeigen"
+        : "Hinweis ausblenden";
+    });
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("restart-button").addEventListener("click", startGame);
+
+    nextButton.addEventListener("click", function() {
+      if (!stationSolved) return;
+      if (current < stations.length - 1) {
+        current++;
+        renderStation();
+        document.getElementById("station-title").scrollIntoView({ block: "start", behavior: "smooth" });
+      } else {
+        finishGame();
+      }
+    });
+  </script>
+</body>
+</html>
